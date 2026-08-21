@@ -1,0 +1,28 @@
+version: '3.8'
+services:
+  web:
+    image: php:8.1-apache
+    container_name: vidifi_web
+    
+    ports:
+      - "8888:80"
+    volumes:
+      - ./:/var/www/html/
+    depends_on:
+      - db
+    command: bash -c "docker-php-ext-install mysqli pdo pdo_mysql && a2enmod rewrite && apache2-foreground"
+
+  db:
+    image: mysql:8.0
+    container_name: vidifi_db
+    command: --sql_mode=""
+    environment:
+      MYSQL_ROOT_PASSWORD: root1772005
+      MYSQL_DATABASE: tracnghiemonline
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:

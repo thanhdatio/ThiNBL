@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  web:
+    # Gọi Dockerfile để tự động Đóng gói & Chạy
+    build: .
+    ports:
+      - "80:80" # Lên server thì chạy thẳng cổng 80 cho chuẩn
+    # ⚠️ TUYỆT ĐỐI KHÔNG mount thư mục code (volumes: .:/var/www/html) ở đây nữa!
+    depends_on:
+      - db
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: tracnghiemonline # Đổi đúng tên DB bro đang dùng
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql # Lưu dữ liệu cứng để không bị mất khi rs
+      # HACK cực mạnh: Map nguyên cái thư mục database của bro vào đây
+      # Lúc khởi động lần ĐẦU TIÊN, MySQL sẽ tự quét và chạy TẤT CẢ các file .sql có trong folder này
+      - ./database:/docker-entrypoint-initdb.d
+      
+  # Có thể bỏ phpmyadmin đi nếu server thực tế không cần, hoặc giữ lại để debug
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      - db
+
+volumes:
+  db_data:
